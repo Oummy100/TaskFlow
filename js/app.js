@@ -33,7 +33,6 @@ document.addEventListener("DOMContentLoaded", () => {
         tasks.forEach((task, index) => {
 
             const row = document.createElement("tr");
-
             row.className = "border-b";
 
             row.innerHTML = `
@@ -46,23 +45,23 @@ document.addEventListener("DOMContentLoaded", () => {
                 </td>
 
                 <td class="px-4 py-4">
-    <select onchange="updateTaskStatus(${index}, this.value)"
-        class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    <select onchange="updateTaskStatus(${index}, this.value)"
+                        class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
 
-        <option value="Pending" ${task.status === "Pending" ? "selected" : ""}>
-            Pending
-        </option>
+                        <option value="Pending" ${task.status === "Pending" ? "selected" : ""}>
+                            Pending
+                        </option>
 
-        <option value="In Progress" ${task.status === "In Progress" ? "selected" : ""}>
-            In Progress
-        </option>
+                        <option value="In Progress" ${task.status === "In Progress" ? "selected" : ""}>
+                            In Progress
+                        </option>
 
-        <option value="Completed" ${task.status === "Completed" ? "selected" : ""}>
-            Completed
-        </option>
+                        <option value="Completed" ${task.status === "Completed" ? "selected" : ""}>
+                            Completed
+                        </option>
 
-    </select>
-</td>
+                    </select>
+                </td>
 
                 <td class="px-4 py-4 text-slate-500">
                     ${task.deadline}
@@ -77,9 +76,82 @@ document.addEventListener("DOMContentLoaded", () => {
             `;
 
             tasksList.appendChild(row);
-
         });
+    }
 
+    // ===================================
+// DISPLAY RECENT TASKS ON DASHBOARD
+// ===================================
+
+function displayRecentTasks() {
+
+    const recentTasksList = document.getElementById("recentTasksList");
+
+    if (!recentTasksList) return;
+
+    recentTasksList.innerHTML = "";
+
+    const recentTasks = tasks.slice(-3).reverse();
+
+    recentTasks.forEach(task => {
+
+        const row = document.createElement("tr");
+
+        row.className = "border-b";
+
+        row.innerHTML = `
+            <td class="px-4 py-4 font-medium text-slate-800">
+                ${task.name}
+            </td>
+
+            <td class="px-4 py-4 text-slate-500">
+                Personal
+            </td>
+
+            <td class="px-4 py-4">
+                <span class="rounded-full px-3 py-1 ${
+                    task.status === "Completed"
+                        ? "bg-green-100 text-green-700"
+                        : task.status === "In Progress"
+                        ? "bg-blue-100 text-blue-700"
+                        : "bg-orange-100 text-orange-700"
+                }">
+                    ${task.status}
+                </span>
+            </td>
+
+            <td class="px-4 py-4 text-slate-500">
+                ${task.deadline || "No deadline"}
+            </td>
+        `;
+
+        recentTasksList.appendChild(row);
+
+    });
+}
+    // ===================================
+    // DASHBOARD STATISTICS
+    // ===================================
+
+    function updateStatistics() {
+
+        const totalTasksElement = document.getElementById("totalTasks");
+        const completedTasksElement = document.getElementById("completedTasks");
+        const inProgressTasksElement = document.getElementById("inProgressTasks");
+        const pendingTasksElement = document.getElementById("pendingTasks");
+
+        if (!totalTasksElement) return;
+
+        totalTasksElement.textContent = tasks.length;
+
+        completedTasksElement.textContent =
+            tasks.filter(task => task.status === "Completed").length;
+
+        inProgressTasksElement.textContent =
+            tasks.filter(task => task.status === "In Progress").length;
+
+        pendingTasksElement.textContent =
+            tasks.filter(task => task.status === "Pending").length;
     }
 
     // DELETE TASK
@@ -90,19 +162,21 @@ document.addEventListener("DOMContentLoaded", () => {
         localStorage.setItem("tasks", JSON.stringify(tasks));
 
         displayTasks();
-
+        displayRecentTasks();
+        updateStatistics();
     };
 
     // UPDATE TASK STATUS
-window.updateTaskStatus = function(index, newStatus) {
+    window.updateTaskStatus = function(index, newStatus) {
 
-    tasks[index].status = newStatus;
+        tasks[index].status = newStatus;
 
-    localStorage.setItem("tasks", JSON.stringify(tasks));
+        localStorage.setItem("tasks", JSON.stringify(tasks));
 
-    displayTasks();
-
-};
+        displayTasks();
+        displayRecentTasks();
+        updateStatistics();
+    };
 
     // SAVE NEW TASK
     if (taskForm && tasksList) {
@@ -112,23 +186,23 @@ window.updateTaskStatus = function(index, newStatus) {
             event.preventDefault();
 
             const newTask = {
-    name: taskName.value.trim(),
-    deadline: taskDeadline.value,
-    status: "Pending"
-};
+                name: taskName.value.trim(),
+                deadline: taskDeadline.value,
+                status: "Pending"
+            };
 
             tasks.push(newTask);
 
             localStorage.setItem("tasks", JSON.stringify(tasks));
 
             displayTasks();
+            displayRecentTasks();
+            updateStatistics();
 
             taskForm.reset();
 
             taskFormContainer.classList.add("hidden");
-
         });
-
     }
 
     // ===================================
@@ -139,11 +213,8 @@ window.updateTaskStatus = function(index, newStatus) {
     if (addTaskBtn && taskFormContainer) {
 
         addTaskBtn.addEventListener("click", () => {
-
             taskFormContainer.classList.remove("hidden");
-
         });
-
     }
 
     // CLOSE FORM
@@ -152,220 +223,225 @@ window.updateTaskStatus = function(index, newStatus) {
         cancelTaskBtn.addEventListener("click", () => {
 
             taskFormContainer.classList.add("hidden");
-
             taskForm.reset();
-
         });
-
     }
 
     // ===================================
-    // DISPLAY TASKS ON PAGE LOAD
+    // INITIALIZE TASKS AND STATISTICS
     // ===================================
 
     displayTasks();
-
-
-
-
+    displayRecentTasks();
+    updateStatistics();
 
     // ===================================
-// SETTINGS MANAGEMENT
-// ===================================
+    // SETTINGS MANAGEMENT
+    // ===================================
 
-const profileForm = document.getElementById("profileForm");
+    const profileForm = document.getElementById("profileForm");
 
-const nameInput = document.getElementById("name");
-const emailInput = document.getElementById("email");
+    const nameInput = document.getElementById("name");
+    const emailInput = document.getElementById("email");
 
-const emailNotifications = document.getElementById("emailNotifications");
-const weeklyReports = document.getElementById("weeklyReports");
+    const emailNotifications = document.getElementById("emailNotifications");
+    const weeklyReports = document.getElementById("weeklyReports");
 
-// LOAD SAVED PROFILE
-const savedProfile = JSON.parse(localStorage.getItem("profile")) || {};
+    // LOAD SAVED PROFILE
+    const savedProfile = JSON.parse(localStorage.getItem("profile")) || {};
 
-if (nameInput) {
-    nameInput.value = savedProfile.name || "";
+    // UPDATE DASHBOARD USER PROFILE
+
+const dashboardUserName = document.getElementById("dashboardUserName");
+const dashboardUserInitials = document.getElementById("dashboardUserInitials");
+
+if (dashboardUserName) {
+    dashboardUserName.textContent = savedProfile.name || "User";
 }
 
-if (emailInput) {
-    emailInput.value = savedProfile.email || "";
+if (dashboardUserInitials) {
+    const name = savedProfile.name || "User";
+
+    const initials = name
+        .trim()
+        .split(/\s+/)
+        .map(part => part[0])
+        .join("")
+        .substring(0, 2)
+        .toUpperCase();
+
+    dashboardUserInitials.textContent = initials;
 }
 
-// SAVE PROFILE
-if (profileForm) {
+    if (nameInput) {
+        nameInput.value = savedProfile.name || "";
+    }
 
-    profileForm.addEventListener("submit", (event) => {
+    if (emailInput) {
+        emailInput.value = savedProfile.email || "";
+    }
 
-        event.preventDefault();
+    // SAVE PROFILE
+    if (profileForm) {
 
-        const profile = {
-            name: nameInput.value.trim(),
-            email: emailInput.value.trim()
-        };
+        profileForm.addEventListener("submit", (event) => {
 
-        localStorage.setItem("profile", JSON.stringify(profile));
+            event.preventDefault();
 
-        alert("Profile updated successfully!");
+            const profile = {
+                name: nameInput.value.trim(),
+                email: emailInput.value.trim()
+            };
 
-    });
+            localStorage.setItem("profile", JSON.stringify(profile));
 
-}
-
-// LOAD PREFERENCES
-const savedPreferences = JSON.parse(
-    localStorage.getItem("preferences")
-) || {};
-
-if (emailNotifications) {
-    emailNotifications.checked =
-        savedPreferences.emailNotifications ?? true;
-}
-
-if (weeklyReports) {
-    weeklyReports.checked =
-        savedPreferences.weeklyReports ?? false;
-}
-
-// SAVE PREFERENCES
-function savePreferences() {
-
-    const preferences = {
-        emailNotifications: emailNotifications.checked,
-        weeklyReports: weeklyReports.checked
-    };
-
-    localStorage.setItem("preferences", JSON.stringify(preferences));
-
-}
-
-if (emailNotifications) {
-    emailNotifications.addEventListener("change", savePreferences);
-}
-
-if (weeklyReports) {
-    weeklyReports.addEventListener("change", savePreferences);
-}
-
-
-
-
-// ===================================
-// PROJECT MANAGEMENT
-// ===================================
-
-const projectForm = document.getElementById("projectForm");
-const projectsList = document.getElementById("projectsList");
-
-const projectName = document.getElementById("projectName");
-const projectDescription = document.getElementById("projectDescription");
-
-const addProjectBtn = document.getElementById("addProjectBtn");
-const projectFormContainer = document.getElementById("projectFormContainer");
-const cancelProjectBtn = document.getElementById("cancelProjectBtn");
-
-// LOAD PROJECTS
-let projects = JSON.parse(localStorage.getItem("projects")) || [];
-
-// DISPLAY PROJECTS
-function displayProjects() {
-
-    if (!projectsList) return;
-
-    projectsList.innerHTML = "";
-
-    projects.forEach((project, index) => {
-
-        const card = document.createElement("div");
-
-        card.className = "rounded-xl bg-white p-6 shadow-sm";
-
-        const title = document.createElement("h3");
-        title.className = "mb-2 text-xl font-bold";
-        title.textContent = project.name;
-
-        const description = document.createElement("p");
-        description.className = "mb-5 text-sm text-slate-500";
-        description.textContent = project.description;
-
-        const deleteButton = document.createElement("button");
-        deleteButton.textContent = "Delete";
-        deleteButton.className =
-            "rounded-lg bg-red-100 px-3 py-2 text-sm text-red-600 hover:bg-red-200";
-
-        deleteButton.addEventListener("click", () => {
-            deleteProject(index);
+            alert("Profile updated successfully!");
         });
+    }
 
-        card.appendChild(title);
-        card.appendChild(description);
-        card.appendChild(deleteButton);
+    // LOAD PREFERENCES
+    const savedPreferences = JSON.parse(
+        localStorage.getItem("preferences")
+    ) || {};
 
-        projectsList.appendChild(card);
+    if (emailNotifications) {
+        emailNotifications.checked =
+            savedPreferences.emailNotifications ?? true;
+    }
 
-    });
+    if (weeklyReports) {
+        weeklyReports.checked =
+            savedPreferences.weeklyReports ?? false;
+    }
 
-}
+    // SAVE PREFERENCES
+    function savePreferences() {
 
-// ADD PROJECT
-if (projectForm) {
-
-    projectForm.addEventListener("submit", (event) => {
-
-        event.preventDefault();
-
-        const newProject = {
-            name: projectName.value.trim(),
-            description: projectDescription.value.trim()
+        const preferences = {
+            emailNotifications: emailNotifications.checked,
+            weeklyReports: weeklyReports.checked
         };
 
-        projects.push(newProject);
+        localStorage.setItem("preferences", JSON.stringify(preferences));
+    }
+
+    if (emailNotifications) {
+        emailNotifications.addEventListener("change", savePreferences);
+    }
+
+    if (weeklyReports) {
+        weeklyReports.addEventListener("change", savePreferences);
+    }
+
+    // ===================================
+    // PROJECT MANAGEMENT
+    // ===================================
+
+    const projectForm = document.getElementById("projectForm");
+    const projectsList = document.getElementById("projectsList");
+
+    const projectName = document.getElementById("projectName");
+    const projectDescription = document.getElementById("projectDescription");
+
+    const addProjectBtn = document.getElementById("addProjectBtn");
+    const projectFormContainer = document.getElementById("projectFormContainer");
+    const cancelProjectBtn = document.getElementById("cancelProjectBtn");
+
+    // LOAD PROJECTS
+    let projects = JSON.parse(localStorage.getItem("projects")) || [];
+
+    // DISPLAY PROJECTS
+    function displayProjects() {
+
+        if (!projectsList) return;
+
+        projectsList.innerHTML = "";
+
+        projects.forEach((project, index) => {
+
+            const card = document.createElement("div");
+
+            card.className = "rounded-xl bg-white p-6 shadow-sm";
+
+            const title = document.createElement("h3");
+            title.className = "mb-2 text-xl font-bold";
+            title.textContent = project.name;
+
+            const description = document.createElement("p");
+            description.className = "mb-5 text-sm text-slate-500";
+            description.textContent = project.description;
+
+            const deleteButton = document.createElement("button");
+            deleteButton.textContent = "Delete";
+
+            deleteButton.className =
+                "rounded-lg bg-red-100 px-3 py-2 text-sm text-red-600 hover:bg-red-200";
+
+            deleteButton.addEventListener("click", () => {
+                deleteProject(index);
+            });
+
+            card.appendChild(title);
+            card.appendChild(description);
+            card.appendChild(deleteButton);
+
+            projectsList.appendChild(card);
+        });
+    }
+
+    // ADD PROJECT
+    if (projectForm) {
+
+        projectForm.addEventListener("submit", (event) => {
+
+            event.preventDefault();
+
+            const newProject = {
+                name: projectName.value.trim(),
+                description: projectDescription.value.trim()
+            };
+
+            projects.push(newProject);
+
+            localStorage.setItem("projects", JSON.stringify(projects));
+
+            displayProjects();
+
+            projectForm.reset();
+
+            projectFormContainer.classList.add("hidden");
+        });
+    }
+
+    // DELETE PROJECT
+    function deleteProject(index) {
+
+        projects.splice(index, 1);
 
         localStorage.setItem("projects", JSON.stringify(projects));
 
         displayProjects();
+    }
 
-        projectForm.reset();
+    // OPEN PROJECT FORM
+    if (addProjectBtn && projectFormContainer) {
 
-        projectFormContainer.classList.add("hidden");
+        addProjectBtn.addEventListener("click", () => {
+            projectFormContainer.classList.remove("hidden");
+        });
+    }
 
-    });
+    // CLOSE PROJECT FORM
+    if (cancelProjectBtn && projectFormContainer && projectForm) {
 
-}
+        cancelProjectBtn.addEventListener("click", () => {
 
-// DELETE PROJECT
-function deleteProject(index) {
+            projectFormContainer.classList.add("hidden");
+            projectForm.reset();
+        });
+    }
 
-    projects.splice(index, 1);
-
-    localStorage.setItem("projects", JSON.stringify(projects));
-
+    // DISPLAY PROJECTS ON PAGE LOAD
     displayProjects();
 
-}
-
-// OPEN PROJECT FORM
-if (addProjectBtn && projectFormContainer) {
-
-    addProjectBtn.addEventListener("click", () => {
-        projectFormContainer.classList.remove("hidden");
-    });
-
-}
-
-// CLOSE PROJECT FORM
-if (cancelProjectBtn && projectFormContainer && projectForm) {
-
-    cancelProjectBtn.addEventListener("click", () => {
-
-        projectFormContainer.classList.add("hidden");
-
-        projectForm.reset();
-
-    });
-
-}
-
-// DISPLAY PROJECTS ON PAGE LOAD
-displayProjects();
 });
