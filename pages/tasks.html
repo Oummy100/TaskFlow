@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow | Tasks</title>
+    <link rel="stylesheet" href="../output.css">
+</head>
+
+<body class="min-h-screen bg-slate-100 font-sans">
+
+    <div class="flex min-h-screen">
+
+        <!-- SIDEBAR -->
+        <aside class="w-64 bg-slate-900 p-6 text-white shrink-0">
+
+            <div class="mb-10">
+                <h1 class="text-2xl font-bold">TaskFlow</h1>
+                <p class="mt-1 text-sm text-slate-400">Manage your productivity</p>
+            </div>
+
+            <nav>
+                <ul class="space-y-3">
+                    <li><a href="../index.html" class="text-slate-300 hover:text-white">Dashboard</a></li>
+                    <li><a href="tasks.html" class="text-indigo-400 font-semibold">Tasks</a></li>
+                    <li><a href="projects.html" class="text-slate-300 hover:text-white">Projects</a></li>
+                    <li><a href="settings.html" class="text-slate-300 hover:text-white">Settings</a></li>
+                </ul>
+            </nav>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="flex-1 p-8">
+
+            <header class="mb-8">
+                <h2 class="text-3xl font-bold text-slate-800">My Tasks</h2>
+                <p class="mt-2 text-slate-500">Organize and manage your tasks.</p>
+            </header>
+            <!-- ADD TASK FORM -->
+            <section id="taskFormContainer" class="hidden mb-6 rounded-xl bg-white p-6 shadow-sm">
+
+                <h3 class="mb-5 text-xl font-bold text-slate-800">
+                    Create a New Task
+                </h3>
+
+                <form id="taskForm" class="space-y-4">
+
+                    <div>
+                        <label for="taskName" class="mb-2 block text-sm font-medium">
+                            Task Name
+                        </label>
+
+                        <input type="text" id="taskName" placeholder="Enter task name" required
+                            class="w-full rounded-lg border border-slate-300 px-4 py-3">
+                    </div>
+
+                    <div>
+                        <label for="taskDeadline" class="mb-2 block text-sm font-medium">
+                            Deadline
+                        </label>
+
+                        <input type="date" id="taskDeadline" required
+                            class="w-full rounded-lg border border-slate-300 px-4 py-3">
+                    </div>
+
+                    <div class="flex gap-3">
+
+                        <button type="submit" class="rounded-lg bg-indigo-600 px-5 py-2 text-white hover:bg-indigo-700">
+                            Save Task
+                        </button>
+
+                        <button type="button" id="cancelTaskBtn"
+                            class="rounded-lg bg-slate-200 px-5 py-2 text-slate-700 hover:bg-slate-300">
+                            Cancel
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </section>
+            <section class="rounded-xl bg-white p-6 shadow-sm">
+
+                <div class="mb-6 flex items-center justify-between">
+                    <h3 class="text-xl font-bold text-slate-800">All Tasks</h3>
+
+                    <button id="addTaskBtn" type="button"
+                        class="rounded-lg bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700">
+                        + Add Task
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="border-b text-sm text-slate-500">
+                                <th class="px-4 py-3">Task</th>
+                                <th class="px-4 py-3">Project</th>
+                                <th class="px-4 py-3">Status</th>
+                                <th class="px-4 py-3">Deadline</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tasksList" class="text-sm">
+                            
+
+                            
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+        </main>
+    </div>
+    <script src="../js/app.js"></script>
+</body>
+
+</html>

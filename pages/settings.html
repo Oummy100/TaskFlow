@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow | Settings</title>
+    <link rel="stylesheet" href="../output.css">
+</head>
+
+<body class="min-h-screen bg-slate-100 font-sans">
+
+    <div class="flex min-h-screen">
+
+        <!-- SIDEBAR -->
+        <aside class="w-64 bg-slate-900 p-6 text-white shrink-0">
+
+            <div class="mb-10">
+                <h1 class="text-2xl font-bold">TaskFlow</h1>
+                <p class="mt-1 text-sm text-slate-400">Manage your productivity</p>
+            </div>
+
+            <nav>
+                <ul class="space-y-3">
+                    <li><a href="../index.html" class="text-slate-300 hover:text-white">Dashboard</a></li>
+                    <li><a href="tasks.html" class="text-slate-300 hover:text-white">Tasks</a></li>
+                    <li><a href="projects.html" class="text-slate-300 hover:text-white">Projects</a></li>
+                    <li><a href="settings.html" class="text-indigo-400 font-semibold">Settings</a></li>
+                </ul>
+            </nav>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="flex-1 p-8">
+
+            <header class="mb-8">
+                <h2 class="text-3xl font-bold text-slate-800">Settings</h2>
+                <p class="mt-2 text-slate-500">Manage your account and preferences.</p>
+            </header>
+
+            <section class="mb-6 rounded-xl bg-white p-6 shadow-sm">
+                <h3 class="mb-6 text-xl font-semibold">Profile Information</h3>
+
+                <form id="profileForm" class="space-y-5">
+                    <div>
+                        <label for="name" class="mb-2 block text-sm font-medium">Full Name</label>
+                        <input id="name" type="text" placeholder="Enter your name"
+                            class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+
+                    <div>
+                        <label for="email" class="mb-2 block text-sm font-medium">Email Address</label>
+                        <input id="email" type="email" placeholder="Enter your email"
+                            class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+
+                    <button type="submit" class="rounded-lg bg-indigo-600 px-5 py-3 text-white hover:bg-indigo-700">
+    Save Changes
+</button>
+                </form>
+            </section>
+
+            <section class="rounded-xl bg-white p-6 shadow-sm">
+                <h3 class="mb-5 text-xl font-semibold">Preferences</h3>
+
+                <div class="flex items-center justify-between border-b border-slate-100 py-4">
+                    <div>
+                        <p class="font-medium">Email Notifications</p>
+                        <p class="text-sm text-slate-500">Receive updates about your tasks.</p>
+                    </div>
+                   <input type="checkbox" id="emailNotifications" checked
+    class="h-5 w-5 accent-indigo-600">
+                </div>
+
+                <div class="flex items-center justify-between py-4">
+                    <div>
+                        <p class="font-medium">Weekly Reports</p>
+                        <p class="text-sm text-slate-500">Receive a weekly productivity summary.</p>
+                    </div>
+                    <input type="checkbox" id="weeklyReports"
+    class="h-5 w-5 accent-indigo-600">
+                </div>
+            </section>
+
+        </main>
+    </div>
+<script src="../js/app.js"></script>
+</body>
+</html>
